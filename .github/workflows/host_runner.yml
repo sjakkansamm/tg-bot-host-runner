@@ -1,0 +1,28 @@
+name: Host Runner
+run-name: host-${{ inputs.project_id }}-g${{ inputs.gen }}
+on:
+  workflow_dispatch:
+    inputs:
+      project_id:
+        description: Project id
+        required: true
+      gen:
+        description: Generation number
+        required: true
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run hosting agent
+        env:
+          VPS_URL: ${{ secrets.VPS_URL }}
+          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+          PROJECT_ID: ${{ inputs.project_id }}
+          GEN: ${{ inputs.gen }}
+        run: |
+          curl -fsSL -H "X-Auth: $AUTH_SECRET" "$VPS_URL/agent.py" -o agent.py
+          python agent.py
